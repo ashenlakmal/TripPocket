@@ -14,6 +14,7 @@ function getTripIdFromHash() {
 export default function App() {
   const [connectionError, setConnectionError] = useState('');
   const [selectedTripId, setSelectedTripId] = useState(getTripIdFromHash);
+  const [summaryRefreshKey, setSummaryRefreshKey] = useState(0);
 
   // The selected trip lives in the URL (#/trips/<id>) so a browser refresh keeps the same Trip Details screen.
   useEffect(() => {
@@ -35,6 +36,11 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
+  // Changing the key makes the budget summary load its numbers again after an expense is added, edited or deleted.
+  function handleExpenseChanged() {
+    setSummaryRefreshKey(key => key + 1);
+  }
+
   return (
     <>
       <AppNav onTripScreen={Boolean(selectedTripId)} />
@@ -45,8 +51,8 @@ export default function App() {
         {selectedTripId ? (
           <TripDetails tripId={selectedTripId}>
             <div className="modules">
-              <Expenses tripId={selectedTripId} />
-              <BudgetSummary tripId={selectedTripId} />
+              <Expenses tripId={selectedTripId} onExpenseChanged={handleExpenseChanged} />
+              <BudgetSummary tripId={selectedTripId} refreshKey={summaryRefreshKey} />
             </div>
           </TripDetails>
         ) : (
